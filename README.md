@@ -1,6 +1,12 @@
 # EVMception
 
-**A virtual machine inside a virtual machine: unmodified Solidity bytecode, running on gno.land.**
+**Deploy and run Solidity on gno.land, and port EVM projects to Gno seamlessly, with no contract rewrite.**
+
+Our vision is seamless porting for every EVM project. Today it works for self-contained contracts such as tokens, NFTs and voting. Contracts that call other contracts or hold native coins are not supported yet; see [Limits](#limits).
+
+## How it works
+
+EVMception is a virtual machine inside a virtual machine: an EVM written in Gno, running unmodified Solidity bytecode.
 
 ```
 Solidity → solc → EVM bytecode → EVM written in Gno → GnoVM
@@ -16,7 +22,17 @@ gno.land only accepts Gno source code. EVMception is one Gno realm that interpre
 
 ## What works
 
-- An ERC-20 compiled by solc: constructor arguments, mappings, events, revert reasons.
+- **Self-contained Solidity contracts run on Gno with no source changes.** Six examples are included, and each one gives the same results as a real EVM:
+
+  | Contract | What it shows |
+  | --- | --- |
+  | `Storage`, `Counter` | State, events, revert reasons |
+  | `Token` | ERC-20 with constructor arguments, mappings and allowances |
+  | `NFT` | Core ERC-721 functions: mint, approve, transfer |
+  | `Voting` | Structs, arrays, loops, owner-only functions |
+  | `Greeter` | Short and long strings |
+
+- Bring your own: paste a contract into the web demo, then compile, deploy and call it.
 - Gno accounts are EVM accounts: both are 20 bytes, so `msg.sender` is your real `g1…` address.
 - Contract addresses follow Ethereum's `CREATE` rule.
 - Readable calls: `transfer(address,uint256)(bool)` with `g1…, 250`, no manual ABI encoding.
