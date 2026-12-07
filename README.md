@@ -8,6 +8,12 @@ Solidity → solc → EVM bytecode → EVM written in Gno → GnoVM
 
 gno.land only accepts Gno source code. EVMception is one Gno realm that interprets EVM bytecode, so a Solidity contract is deployed by calling a function. No Gno code is generated per contract.
 
+## Try it
+
+- **Web demo:** https://evmception.vercel.app (needs Adena on the Onyx testnet)
+- **Realm on Onyx:** [`r/g1ktz9muwq80k0mzv53n52zhe6snqyg2h48jd86x/evmception`](https://onyx.testnets.gno.land/r/g1ktz9muwq80k0mzv53n52zhe6snqyg2h48jd86x/evmception)
+- **Interpreter library, for use in your own realm:** [`p/g1ktz9muwq80k0mzv53n52zhe6snqyg2h48jd86x/evm`](https://onyx.testnets.gno.land/p/g1ktz9muwq80k0mzv53n52zhe6snqyg2h48jd86x/evm)
+
 ## What works
 
 - An ERC-20 compiled by solc: constructor arguments, mappings, events, revert reasons.
