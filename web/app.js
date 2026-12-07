@@ -9,16 +9,9 @@ const el = (tag, props = {}, ...kids) => {
 };
 const short = a => a.slice(0, 8) + '…' + a.slice(-4);
 
-// Deployed copies of the examples, so the page also works without a wallet.
-const LIVE = {
-  Storage: '0xf3a6c32ab554d35dc2c6ebd71fe1053f70f5739e',
-  Counter: '0xfb96e1ac61341cfac22175c498aa1e1810b46a38',
-  Token: '0x987218a05bbc21d31c3154e6ce1a51f8b038ea20',
-};
-
 let built = {};    // contract name -> compiler output
 let current = null; // the selected entry of built
-let live = null;   // { address, slots } once deployed or attached
+let live = null;   // { address, slots } once deployed
 let busy = false;
 
 // --- Compiler ---
@@ -59,7 +52,6 @@ function refreshButtons() {
   $('compile').classList.toggle('main', !current);
   $('deploy').classList.toggle('main', !!current);
   $('deploy').disabled = busy || !current || !canEncode(ctorInputs());
-  $('use').disabled = busy || !current;
   for (const id of ['sample', 'contract', 'code', 'connect', 'disconnect']) $(id).disabled = busy;
   for (const b of $('functions').querySelectorAll('button')) b.disabled = busy || b.dataset.off === '1';
   $('core').classList.toggle('busy', busy);
@@ -108,7 +100,6 @@ async function loadSample() {
   const text = await res.text();
   if ($('sample').value !== name) return;
   $('code').value = text;
-  $('address').value = LIVE[name];
   reset();
 }
 
@@ -154,7 +145,7 @@ function select() {
   refreshButtons();
 }
 
-// --- Deploy and attach ---
+// --- Deploy ---
 
 async function deploy() {
   const inputs = ctorInputs();
@@ -167,20 +158,16 @@ async function deploy() {
   const address = chain.deployedAddress(tx.events);
   if (!address) throw new Error('Deployed, but the address was not in the result. Transaction: ' + tx.hash);
   await attach(address);
-  $('bytecode').hidden = false; // this contract was made from exactly this code
   status(`Deployed in block ${tx.height}, using ${tx.gas.toLocaleString('en')} gas.`);
 }
 
 async function attach(address) {
-  address = address.trim().toLowerCase();
-  if (!/^0x[0-9a-f]{40}$/.test(address)) throw new Error('A contract address is 0x followed by 40 hex digits.');
   const state = await chain.contractState(address);
   live = { address, slots: null };
-  $('address').value = address;
   showState(state);
   $('explorer').href = `${chain.WEB}:c/${address}`;
   $('state').hidden = $('calls').hidden = false;
-  $('player').hidden = $('bytecode').hidden = true;
+  $('player').hidden = true;
   $('core').classList.add('live');
   $('functions').replaceChildren(...current.abi.filter(x => x.type === 'function').map(functionRow));
 }
@@ -331,10 +318,6 @@ $('contract').onchange = () => { problem(''); select(); };
 $('code').oninput = () => { if (current) { reset(); status('Source changed. Compile again.'); } };
 $('compile').onclick = () => run(compile);
 $('deploy').onclick = () => run(deploy);
-$('attach').onsubmit = e => {
-  e.preventDefault();
-  run(async () => { await attach($('address').value); status('Connected to the live contract.'); });
-};
 $('play').onclick = () => (timer ? stop() : play());
 $('back').onclick = () => { stop(); go(at - 1); };
 $('next').onclick = () => { stop(); go(at + 1); };

@@ -55,4 +55,4 @@ scripts/deploy.sh <key-name>            # Onyx testnet by default
 python3 -m http.server 8000 --bind 127.0.0.1 --directory web
 ```
 
-Open http://localhost:8000. Reading and stepping through the live examples works without a wallet. Opening `index.html` directly from disk does not work. To publish it, upload the contents of `web/` to any static host.
+Open http://localhost:8000. You need the Adena wallet with Onyx test coins to deploy a contract and call it. Opening `index.html` directly from disk does not work. To publish it, upload the contents of `web/` to any static host.
