@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EVMception</title>
+<meta name="description" content="Compile Solidity in your browser and run the bytecode on gno.land.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%23141517' d='M0 0h32v32H0z'/><path fill='%23e9eaec' d='M6 6h20v20H6z'/><path fill='%23ff4f00' d='M12 12h8v8h-8z'/></svg>">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>EVMception</h1>
+    <p>Solidity bytecode, running on gno.land inside an EVM written in Gno.</p>
+  </div>
+  <button id="connect">Connect Adena</button>
+</header>
+
+<main>
+  <section id="source" aria-label="Solidity source">
+    <div class="bar">
+      <label>Example
+        <select id="sample"><option>Storage</option><option>Counter</option><option>Token</option></select>
+      </label>
+      <label id="pick" hidden>Contract <select id="contract"></select></label>
+    </div>
+    <textarea id="code" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Solidity code"></textarea>
+    <div id="ctor" class="args"></div>
+    <div class="bar">
+      <button id="compile" class="main">Compile</button>
+      <button id="deploy" disabled>Deploy to gno.land</button>
+      <span id="status" role="status"></span>
+    </div>
+    <pre id="problem" role="alert" hidden></pre>
+    <form id="attach" class="bar">
+      <label class="grow">Or use a contract that is already live
+        <input id="address" placeholder="0x…" spellcheck="false" autocomplete="off">
+      </label>
+      <button id="use" disabled>Use it</button>
+    </form>
+  </section>
+
+  <section id="machine" aria-label="Where the contract runs">
+    <div class="vm gno">
+      <h2>GnoVM <small>the gno.land chain</small></h2>
+      <div class="vm evm">
+        <h2>EVM <small>a Gno program</small></h2>
+        <div class="vm sol" id="core">
+          <h2 id="core-name">Your contract</h2>
+          <p id="core-info">Compile to see its bytecode.</p>
+          <pre id="bytecode" hidden></pre>
+          <div id="state" hidden>
+            <h3>Storage on chain</h3>
+            <div class="scroll"><table><thead><tr><th>Slot</th><th>Value</th><th>Decimal</th></tr></thead><tbody id="slots"></tbody></table></div>
+            <p><a id="explorer" target="_blank" rel="noopener">View on gno.land</a></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="calls" hidden>
+    <h2>Call the contract</h2>
+    <p>Reading is free. Writing needs a signature. “Step through” simulates a call without saving anything.</p>
+    <div id="functions"></div>
+  </section>
+
+  <section id="player" hidden>
+    <h2 id="trace-title">Step by step</h2>
+    <p id="trace-info"></p>
+    <div class="bar">
+      <button id="play" class="main">Play</button>
+      <button id="back" aria-label="Previous step">Back</button>
+      <button id="next" aria-label="Next step">Next</button>
+      <input id="seek" type="range" min="0" value="0" aria-label="Step">
+      <output id="pos"></output>
+    </div>
+    <div class="trace">
+      <div><h3>Opcodes</h3><ol id="ops"></ol></div>
+      <div><h3>Stack before this step, top first</h3><ul id="stack"></ul></div>
+    </div>
+  </section>
+</main>
+<footer>Runs on the Onyx testnet. Experimental and unaudited. Contracts cannot call other contracts or hold native coins.</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -46,3 +46,13 @@ Needs `gno` and `gnokey` v1.8.0.
 npm i solc && node scripts/compile.js   # after editing contracts/
 scripts/deploy.sh <key-name>            # Onyx testnet by default
 ```
+
+## Web demo
+
+`web/` is a static page with no backend and no build step. It compiles Solidity in the browser with the official solc 0.8.30 build, deploys through the Adena wallet, calls the contract, and plays back each EVM step.
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1 --directory web
+```
+
+Open http://localhost:8000. Reading and stepping through the live examples works without a wallet. Opening `index.html` directly from disk does not work. To publish it, upload the contents of `web/` to any static host.
