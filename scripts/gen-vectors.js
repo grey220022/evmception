@@ -36,6 +36,8 @@ const small = [0n, 1n, 3n, 8n, 30n, 31n, 32n, 64n, 65n, 128n, 192n, 200n, 255n, 
   const [alice, bob] = await rpc('eth_accounts', []);
   const pad = a => a.slice(2).toLowerCase().padStart(64, '0');
   const MAX = w(-1n);
+  // ABI encoding of a single string argument.
+  const str = t => { const h = Buffer.from(t).toString('hex'); return w(32n) + w(BigInt(h.length / 2)) + h.padEnd(Math.ceil(h.length / 64) * 64, '0'); };
   const plans = {
     Counter: ['', [[alice, '06661abd'], [alice, '2baeceb7'], [alice, 'd09de08a'], [bob, 'd09de08a'], [bob, '06661abd'], [alice, '2baeceb7'], [alice, '06661abd'], [alice, 'deadbeef']]],
     Token: [w(1000n), [[alice, '06fdde03'], [alice, '95d89b41'], [alice, '313ce567'], [alice, '18160ddd'], [alice, '70a08231' + pad(alice)],
@@ -43,6 +45,19 @@ const small = [0n, 1n, 3n, 8n, 30n, 31n, 32n, 64n, 65n, 128n, 192n, 200n, 255n, 
       [bob, '095ea7b3' + pad(alice) + w(100n)], [alice, 'dd62ed3e' + pad(bob) + pad(alice)], [alice, '23b872dd' + pad(bob) + pad(alice) + w(60n)],
       [alice, '23b872dd' + pad(bob) + pad(alice) + w(41n)], [alice, 'a9059cbb' + pad(alice) + w(5n)], [alice, 'a9059cbb' + pad(bob) + MAX],
       [alice, '70a08231' + pad(alice)], [alice, '70a08231' + pad(bob)], [alice, 'dd62ed3e' + pad(bob) + pad(alice)], [alice, '70a08231']]],
+    Storage: ['', [[alice, '2e64cec1'], [alice, '6057361d' + w(42n)], [bob, '2e64cec1'], [bob, '6057361d' + MAX], [alice, '2e64cec1'], [alice, '6057361d' + w(0n)], [alice, '2e64cec1'], [alice, '6057361d']]],
+    // Strings above and below 32 bytes are stored differently, so switch between them.
+    Greeter: [str('Hello, gno.land!'), [[alice, 'ef690cc0'], [alice, '670d5864'], [bob, 'a4136862' + str('A much longer greeting that needs more than one storage slot to fit')],
+      [alice, 'ef690cc0'], [alice, '670d5864'], [alice, 'a4136862' + str('你好')], [alice, 'ef690cc0'], [alice, 'a4136862' + str('')], [alice, 'a4136862' + str('x'.repeat(31))],
+      [alice, 'ef690cc0'], [alice, 'a4136862' + str('y'.repeat(32))], [alice, 'ef690cc0'], [alice, 'a4136862' + w(32n) + w(99n)]]],
+    Voting: ['', [[alice, '8da5cb5b'], [alice, 'dfbf53ae'], [bob, 'edc550dc' + str('Rust')], [alice, 'edc550dc' + str('Go')], [alice, 'edc550dc' + str('Gno')], [alice, 'e32fe90b'],
+      [alice, 'dfbf53ae'], [alice, '0121b93f' + w(1n)], [alice, '0121b93f' + w(0n)], [bob, '0121b93f' + w(2n)], [alice, '09eef43e' + pad(alice)], [alice, '09eef43e' + pad(bob)],
+      [alice, 'dfbf53ae'], [bob, '0121b93f' + w(0n)], [alice, 'dfbf53ae'], [alice, '409e2205' + w(0n)], [alice, '409e2205' + w(1n)], [alice, '409e2205' + w(2n)]]],
+    NFT: ['', [[alice, '06fdde03'], [alice, '95d89b41'], [alice, '6352211e' + w(1n)], [alice, 'd85d3d27' + str('ipfs://example/1')], [bob, 'd85d3d27' + str('ipfs://example/a-longer-address-that-needs-two-slots')],
+      [alice, '18160ddd'], [alice, '6352211e' + w(1n)], [alice, 'c87b56dd' + w(2n)], [alice, 'c87b56dd' + w(3n)], [bob, '23b872dd' + pad(alice) + pad(bob) + w(1n)],
+      [bob, '095ea7b3' + pad(bob) + w(1n)], [alice, '095ea7b3' + pad(bob) + w(1n)], [alice, '081812fc' + w(1n)], [bob, '23b872dd' + pad(bob) + pad(alice) + w(1n)],
+      [bob, '23b872dd' + pad(alice) + w(0n) + w(1n)], [bob, '23b872dd' + pad(alice) + pad(bob) + w(1n)], [alice, '6352211e' + w(1n)], [alice, '081812fc' + w(1n)],
+      [alice, '70a08231' + pad(alice)], [alice, '70a08231' + pad(bob)]]],
   };
   const scen = [];
   for (const [name, [args, calls]] of Object.entries(plans)) {

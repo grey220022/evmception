@@ -18,7 +18,7 @@ gno.land only accepts Gno source code. EVMception is one Gno realm that interpre
 
 ## Is it correct?
 
-`scripts/gen-vectors.js` asks a real EVM (anvil, Shanghai rules) for answers, and the Gno tests must match them byte for byte: 3,888 opcode programs and 26 calls to whole contracts, including return data, revert data and events. `TLOAD`, `TSTORE` and `MCOPY` are covered by hand-written tests instead.
+`scripts/gen-vectors.js` asks a real EVM (anvil, Shanghai rules) for answers, and the Gno tests must match them byte for byte: 3,888 opcode programs and 85 calls to six whole contracts, including return data, revert data and events. `TLOAD`, `TSTORE` and `MCOPY` are covered by hand-written tests instead.
 
 ## Limits
 
@@ -33,7 +33,7 @@ gno.land only accepts Gno source code. EVMception is one Gno realm that interpre
 | --- | --- |
 | `gno/p/evm` | The interpreter and ABI helpers, a stateless library |
 | `gno/r/evmception` | The realm: `Deploy`, `Send`, `SendRaw`, `Query`, web pages |
-| `contracts` | Demo Solidity contracts and their bytecode |
+| `contracts` | Demo Solidity contracts and their bytecode. `web/samples` holds copies of the `.sol` files |
 | `scripts` | Compile, generate test vectors, deploy |
 
 ## Use

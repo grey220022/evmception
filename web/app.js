@@ -9,6 +9,9 @@ const el = (tag, props = {}, ...kids) => {
 };
 const short = a => a.slice(0, 8) + '…' + a.slice(-4);
 
+// Starting values for the examples' constructors.
+const CTOR_EXAMPLE = { Token: '1000000', Greeter: 'Hello, gno.land!' };
+
 let built = {};    // contract name -> compiler output
 let current = null; // the selected entry of built
 let live = null;   // { address, slots } once deployed
@@ -136,7 +139,7 @@ function select() {
   $('bytecode').hidden = false;
   $('ctor').replaceChildren(...argInputs(ctorInputs()));
   const first = $('ctor').querySelector('input');
-  if (first && name === 'Token') first.value = '1000000';
+  if (first && CTOR_EXAMPLE[name]) first.value = CTOR_EXAMPLE[name];
   status('Compiled. Ready to deploy.');
   if (/\b(CALL|CALLCODE|DELEGATECALL|STATICCALL|CREATE2?)\b/.test(current.evm.deployedBytecode.opcodes)) {
     problem('This contract calls or creates other contracts. EVMception does not support that yet, so those functions will fail.');
