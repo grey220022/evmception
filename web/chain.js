@@ -70,8 +70,35 @@ export async function trace(address, calldata) {
 
 // --- Adena ---
 
-let account = null;
-export const currentAccount = () => account;
+let account = null; // { address, right }: right is whether the wallet is on our network
+let notify = () => {};
+let listening = false;
+export const onAccount = fn => { notify = fn; };
+function setAccount(data) {
+  account = data && { address: data.address, right: data.chainId === CHAIN, chainId: data.chainId };
+  notify(account);
+}
+
+// Adena has no disconnect call for pages, so this only forgets the account here.
+export const disconnect = () => setAccount(null);
+
+export async function balance(address) {
+  const coins = JSON.parse(await query('bank/balances/' + address, ''));
+  return Number(/(\d+)ugnot/.exec(coins)?.[1] || 0) / 1e6;
+}
+
+// Follow account and network changes made inside the wallet.
+function listen(w) {
+  if (listening) return;
+  listening = true;
+  const refresh = async () => {
+    if (!account) return;
+    const r = await w.GetAccount();
+    if (account) setAccount(ok(r) ? r.data : null);
+  };
+  w.On('changedAccount', refresh);
+  w.On('changedNetwork', refresh);
+}
 
 async function adena() {
   for (let i = 0; i < 10 && !window.adena; i++) await sleep(100);
@@ -104,17 +131,18 @@ export async function connect() {
     r = await w.GetAccount();
     if (!ok(r)) throw walletError(r);
   }
-  account = r.data.address;
-  return account;
+  setAccount(r.data);
+  listen(w);
+  return account.address;
 }
 
 // transact signs with Adena, then waits for the result in a block: the wallet
 // reports success once the node accepts a transaction, before it has run.
 export async function transact(func, args, onStage) {
   onStage('Waiting for Adena');
-  await connect(); // the user may have switched account or network
+  const caller = await connect(); // the user may have switched account or network
   const r = await window.adena.DoContract({
-    messages: [{ type: '/vm.m_call', value: { caller: account, send: '', pkg_path: REALM, func, args } }],
+    messages: [{ type: '/vm.m_call', value: { caller, send: '', pkg_path: REALM, func, args } }],
     memo: '',
   }, { isVisibleResult: false });
   if (!ok(r)) throw walletError(r);

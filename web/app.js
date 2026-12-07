@@ -60,7 +60,7 @@ function refreshButtons() {
   $('deploy').classList.toggle('main', !!current);
   $('deploy').disabled = busy || !current || !canEncode(ctorInputs());
   $('use').disabled = busy || !current;
-  for (const id of ['sample', 'contract', 'code', 'connect']) $(id).disabled = busy;
+  for (const id of ['sample', 'contract', 'code', 'connect', 'disconnect']) $(id).disabled = busy;
   for (const b of $('functions').querySelectorAll('button')) b.disabled = busy || b.dataset.off === '1';
   $('core').classList.toggle('busy', busy);
 }
@@ -163,7 +163,7 @@ async function deploy() {
   const bytecode = '0x' + current.evm.bytecode.object + encode(inputs.map(i => i.type), values);
   const name = current.name.replace(/[^A-Za-z0-9]/g, '').slice(0, 32) || 'Contract';
   const tx = await chain.transact('Deploy', [name, bytecode, '', ''], status);
-  showAccount();
+  showBalance();
   const address = chain.deployedAddress(tx.events);
   if (!address) throw new Error('Deployed, but the address was not in the result. Transaction: ' + tx.hash);
   await attach(address);
@@ -226,7 +226,7 @@ function functionRow(f) {
     const tx = allStatic(f.inputs)
       ? await chain.transact('Send', [live.address, sig, values.join(',')], say)
       : await chain.transact('SendRaw', [live.address, '0x' + data], say);
-    showAccount();
+    showBalance();
     say(`Done in block ${tx.height}, using ${tx.gas.toLocaleString('en')} gas.`);
     showState(await chain.contractState(live.address));
     if (steps?.ok) showTrace(base, steps, 'Simulated just before your transaction.');
@@ -297,12 +297,35 @@ function stop() {
 
 // --- Wiring ---
 
-function showAccount() {
-  const a = chain.currentAccount();
-  $('connect').textContent = a ? short(a) : 'Connect Adena';
-  $('connect').title = a || '';
+let wallet = null;
+chain.onAccount(account => {
+  wallet = account;
+  $('connect').hidden = !!account;
+  $('wallet').hidden = !account;
+  if (!account) return;
+  $('wallet').classList.toggle('wrong', !account.right);
+  $('wallet-net').textContent = account.right ? 'Adena connected, Onyx testnet' : `Adena is on ${account.chainId}, not Onyx`;
+  $('wallet-address').textContent = short(account.address);
+  $('wallet-address').title = account.address;
+  $('wallet-balance').textContent = '';
+  showBalance();
+});
+async function showBalance() {
+  const address = wallet?.address;
+  if (!address) return;
+  const gnot = await chain.balance(address).catch(() => null);
+  if (wallet?.address !== address || gnot === null) return;
+  $('wallet-balance').textContent = gnot.toLocaleString('en', { maximumFractionDigits: 2 }) + ' GNOT';
 }
-$('connect').onclick = () => run(async () => { await chain.connect(); showAccount(); });
+$('connect').onclick = () => run(() => chain.connect());
+$('disconnect').onclick = () => { chain.disconnect(); status('Wallet disconnected from this page.'); };
+$('copy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(wallet.address);
+    $('copy').textContent = 'Copied';
+    setTimeout(() => { $('copy').textContent = 'Copy address'; }, 1500);
+  } catch { problem('Could not copy. Your address: ' + wallet.address); }
+};
 $('sample').onchange = loadSample;
 $('contract').onchange = () => { problem(''); select(); };
 $('code').oninput = () => { if (current) { reset(); status('Source changed. Compile again.'); } };

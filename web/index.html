@@ -15,7 +15,15 @@
     <h1>EVMception</h1>
     <p>Solidity bytecode, running on gno.land inside an EVM written in Gno.</p>
   </div>
-  <button id="connect">Connect Adena</button>
+  <button id="connect" class="main">Connect Adena</button>
+  <div id="wallet" role="group" aria-label="Connected wallet" hidden>
+    <div>
+      <p id="wallet-net"></p>
+      <p><b id="wallet-address"></b> <span id="wallet-balance"></span></p>
+    </div>
+    <button id="copy">Copy address</button>
+    <button id="disconnect">Disconnect</button>
+  </div>
 </header>
 
 <main>
