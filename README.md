@@ -1,0 +1,48 @@
+# EVMception
+
+**A virtual machine inside a virtual machine: unmodified Solidity bytecode, running on gno.land.**
+
+```
+Solidity → solc → EVM bytecode → EVM written in Gno → GnoVM
+```
+
+gno.land only accepts Gno source code. EVMception is one Gno realm that interprets EVM bytecode, so a Solidity contract is deployed by calling a function. No Gno code is generated per contract.
+
+## What works
+
+- An ERC-20 compiled by solc: constructor arguments, mappings, events, revert reasons.
+- Gno accounts are EVM accounts: both are 20 bytes, so `msg.sender` is your real `g1…` address.
+- Contract addresses follow Ethereum's `CREATE` rule.
+- Readable calls: `transfer(address,uint256)(bool)` with `g1…, 250`, no manual ABI encoding.
+- An on-chain debugger: step through any call in gnoweb, opcode by opcode, with the stack.
+
+## Is it correct?
+
+`scripts/gen-vectors.js` asks a real EVM (anvil, Shanghai rules) for answers, and the Gno tests must match them byte for byte: 3,888 opcode programs and 26 calls to whole contracts, including return data, revert data and events. `TLOAD`, `TSTORE` and `MCOPY` are covered by hand-written tests instead.
+
+## Limits
+
+- No calls between contracts, no `CREATE`, no native value, no precompiles.
+- EVM gas is not metered; the GnoVM meters execution. `gasleft()` returns a constant.
+- Interpretation is expensive. On a local chain an ERC-20 transfer used about 54M Gno gas.
+- Experimental and unaudited. Do not use it with anything valuable.
+
+## Layout
+
+| Path | Contents |
+| --- | --- |
+| `gno/p/evm` | The interpreter and ABI helpers, a stateless library |
+| `gno/r/evmception` | The realm: `Deploy`, `Send`, `SendRaw`, `Query`, web pages |
+| `contracts` | Demo Solidity contracts and their bytecode |
+| `scripts` | Compile, generate test vectors, deploy |
+
+## Use
+
+Needs `gno` and `gnokey` v1.8.0.
+
+```sh
+(cd gno/p/evm && gno test .)
+(cd gno/r/evmception && gno test .)
+npm i solc && node scripts/compile.js   # after editing contracts/
+scripts/deploy.sh <key-name>            # Onyx testnet by default
+```
